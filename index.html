@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 UCSD AI Use Case Repository</title>
+    
+    <!-- Standard CSS Stylesheet -->
+    <style>
+        /* 1. Variables & Base Setup */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+        
+        :root {
+            /* Color Palette */
+            --primary-blue: #3B82F6;    /* Bright Blue */
+            --accent-pink: #EC4899;     /* Vibrant Pink */
+            --success-green: #10B981;   /* Emerald Green */
+            --bg-light: #F9FAFB;
+            --card-bg: #FFFFFF;
+
+            /* Shadows (Approximating Tailwind) */
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+            /* Text Colors */
+            --text-gray-900: #1F2937;
+            --text-gray-800: #1F2937;
+            --text-gray-700: #374151;
+            --text-gray-600: #4B5563;
+            --text-gray-500: #6B7280;
+            --text-gray-400: #9CA3AF;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); margin: 0; padding: 1rem; }
+        @media (min-width: 640px) { body { padding: 2rem; } }
+
+        /* General Utilities */
+        .max-w-7xl { max-width: 80rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-2 { gap: 0.5rem; }
+        .mt-auto { margin-top: auto; }
+
+        /* 2. Header and Controls */
+        header { margin-bottom: 2rem; }
+        header img { height: 4rem; margin: 0 auto 1rem; object-fit: contain; }
+        header h1 { font-size: 2.25rem; font-weight: 800; color: var(--primary-blue); letter-spacing: -0.025em; }
+        @media (min-width: 640px) { header h1 { font-size: 2.5rem; } }
+        header p { margin-top: 0.5rem; font-size: 1.125rem; color: var(--text-gray-500); }
+        header a.form-link { 
+            margin-top: 0.75rem; display: inline-block; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; 
+            color: white; background-color: var(--accent-pink); border-radius: 9999px; box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+        header a.form-link:hover { background-color: #D64287; transform: scale(1.02); }
+
+        /* Loading Indicator */
+        #loading { padding: 3rem; }
+        #loading .animate-spin {
+            width: 2rem; height: 2rem; border-width: 4px; border-style: solid; 
+            border-color: var(--primary-blue); border-top-color: transparent; border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Filters Container */
+        #controls { 
+            background-color: var(--card-bg); padding: 1.25rem; border-radius: 0.5rem; box-shadow: var(--shadow-xl);
+            display: flex; flex-direction: column; margin-bottom: 2rem; gap: 1rem;
+        }
+        @media (min-width: 768px) { #controls { flex-direction: row; } }
+        
+        #controls input, #controls select {
+            flex: 1; padding: 0.75rem; border: 1px solid #D1D5DB; border-radius: 0.5rem; 
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            width: 100%;
+        }
+        #controls input:focus, #controls select:focus {
+            border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); outline: none;
+        }
+        @media (min-width: 768px) { #controls select { width: 14rem; } }
+
+
+        /* 3. Card Grid & Styling */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .use-case-card {
+            background-color: var(--card-bg); border-radius: 0.75rem; box-shadow: var(--shadow-lg); 
+            padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between;
+            transition: all 0.3s ease; border-top: 4px solid var(--accent-pink);
+            cursor: pointer;
+        }
+        .use-case-card:hover { 
+            box-shadow: var(--shadow-2xl); transform: translateY(-4px); 
+        }
+        .use-case-card h3 { font-size: 1.25rem; font-weight: 700; color: var(--text-gray-800); margin-bottom: 0.5rem; }
+        .use-case-card p.institution { font-size: 0.875rem; color: var(--text-gray-500); margin-bottom: 0.75rem; }
+        .use-case-card p.description { font-size: 0.875rem; color: var(--text-gray-600); margin-bottom: 1rem; }
+        
+        .card-footer-flex { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: auto; }
+        .card-footer-flex .details-link { font-size: 0.75rem; color: var(--primary-blue); font-weight: 600; margin-left: auto; text-decoration: none; }
+        .card-footer-flex .details-link:hover { text-decoration: underline; }
+
+        /* Badge Base Style */
+        .badge { font-weight: 500; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; }
+
+        /* Status Badges */
+        .status-idea { background-color: var(--text-gray-400); color: white; } 
+        .status-dev { background-color: var(--primary-blue); color: white; } 
+        .status-prod { background-color: var(--success-green); color: white; } 
+
+        /* Maturity Tags */
+        .maturity-l1 { background-color: #DBEAFE; color: #1E40AF; } /* Blue-100 / Blue-700 */
+        .maturity-l2 { background-color: #FEF3C7; color: #B45309; } /* Yellow-100 / Yellow-700 */
+        .maturity-l3 { background-color: #EDE9FE; color: #6D28D9; } /* Violet-100 / Violet-700 */
+        .maturity-l4 { background-color: #D1FAE5; color: #047857; } /* Green-100 / Green-700 */
+        .maturity-l5 { background-color: #EC48991A; color: var(--accent-pink); } /* Accent-Pink/10 */
+
+        /* No Results */
+        #no-results { text-align: center; padding: 3rem; border: 1px solid #E5E7EB; border-radius: 0.5rem; background-color: var(--card-bg); box-shadow: var(--shadow-inner); }
+        #no-results p { font-size: 1.25rem; color: var(--text-gray-500); font-weight: 600; }
+        #no-results button { margin-top: 1rem; color: var(--primary-blue); font-weight: 500; border: none; background: none; cursor: pointer; }
+        #no-results button:hover { opacity: 0.8; }
+
+        /* Footer */
+        #app-footer { 
+            max-width: 80rem; margin: 3rem auto 0; padding-top: 1rem; border-top: 1px solid #E5E7EB; 
+            text-align: center; color: var(--text-gray-400); font-size: 0.75rem; 
+        }
+
+        /* 4. Modal Styling */
+        #detail-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(17, 24, 39, 0.75); 
+            z-index: 50; align-items: center; justify-content: center; padding: 1rem;
+        }
+        #modal-content-area {
+            background-color: var(--card-bg); width: 100%; max-width: 42rem; border-radius: 0.75rem; 
+            box-shadow: var(--shadow-2xl); transition: all 0.3s ease; overflow: hidden;
+        }
+        .modal-header { 
+            display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; 
+            border-bottom: 1px solid #E5E7EB; background-color: var(--primary-blue); color: white;
+        }
+        #modal-title { font-size: 1.25rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .modal-header button { color: white; border: none; background: none; cursor: pointer; transition: color 0.15s ease; padding: 0.25rem; }
+        .modal-header button:hover { color: #E5E7EB; }
+        .modal-header svg { width: 1.5rem; height: 1.5rem; }
+        
+        /* Modal Body */
+        .modal-content-scroll { padding: 1.5rem; max-height: 80vh; overflow-y: auto; }
+        .modal-content-scroll h3 { font-size: 1.125rem; font-weight: 600; color: var(--text-gray-800); margin-top: 1rem; }
+        .modal-content-scroll p { color: var(--text-gray-600); margin-top: 0.25rem; margin-bottom: 1rem; white-space: pre-line; }
+
+        .modal-status-flex { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .modal-section-divider { border-top: 1px solid #E5E7EB; padding-top: 1.5rem; }
+
+
+        /* Modal Collapsible Button */
+        #toggle-private-btn { 
+            display: flex; align-items: center; width: 100%; text-align: left; 
+            font-weight: 600; color: var(--accent-pink); background: none; border: none; cursor: pointer;
+            transition: color 0.15s ease;
+        }
+        #toggle-private-btn:hover { color: #D64287; }
+        #toggle-private-btn svg { width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+
+        /* Modal Private Info */
+        #modal-private-info { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        #modal-private-info > div { border-left: 4px solid var(--accent-pink); padding-left: 0.75rem; }
+        #modal-private-info p.label { font-size: 0.875rem; font-weight: 500; color: var(--text-gray-500); }
+        #modal-private-info p.value { font-weight: 600; color: var(--text-gray-700); }
+        
+        /* Custom Scrollbar for Modal */
+        .modal-content-scroll::-webkit-scrollbar { width: 6px; }
+        .modal-content-scroll::-webkit-scrollbar-thumb { background-color: #9CA3AF; border-radius: 3px; }
+        .modal-content-scroll::-webkit-scrollbar-track { background-color: #E5E7EB; }
+    </style>
+</head>
+
+<body class="p-4 sm:p-8">
+    <div id="app" class="max-w-7xl mx-auto">
+        <header class="text-center mb-8">
+            <!-- ND AI Forum Logo Integration -->
+            <img src="https://ai.nd.edu/assets/638728/ai_forum_2025_logo_more_readable.webp" 
+                 alt="ND AI Forum 2025 Logo">
+            
+            <h1>2026 UCSD AI Use Case Repository</h1>
+            <p>Explore, filter, and discover AI solutions.</p>
+            <!-- Link to Form Submission -->
+            <a href="https://urldefense.com/v3/__https://forms.gle/rNLj1PZw5dvZnroW9__;!!Mih3wA!Di5s0VAX0cEdlA5HOvgNKJEI0gtxqc31JPEPcGTakQzgZ99XdLtNoceWJNRdukZ-ZqHvNw2qiZOramkx$" target="_blank" class="form-link">
+                Add more use cases &rarr;
+            </a>
+        </header>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="text-center p-12">
+            <div class="animate-spin" role="status"></div>
+            <p class="mt-4 text-gray-600">Loading use case data from Google Sheet...</p>
+        </div>
+
+        <!-- Filters & Search -->
+        <div id="controls" class="hidden">
+            <input type="text" id="search-input" onkeyup="filterCases()" placeholder="Search by name, description, or tools...">
+
+            <!-- Filter Dropdown for AI Maturity -->
+            <select id="ai-maturity-filter" onchange="filterCases()">
+                <option value="">All AI Maturity Levels</option>
+            </select>
+
+            <!-- Filter Dropdown for Status -->
+            <select id="status-filter" onchange="filterCases()">
+                <option value="">All Statuses</option>
+            </select>
+        </div>
+
+        <!-- Results Area -->
+        <div id="results" class="card-container hidden">
+            <!-- Cards will be injected here -->
+        </div>
+
+        <!-- No Results Message -->
+        <div id="no-results" class="hidden">
+            <p>No use cases match your filters.</p>
+            <button onclick="clearFilters()">
+                Clear Filters
+            </button>
+        </div>
+    </div>
+    
+    <!-- Footer Section -->
+    <footer id="app-footer">
+        <p>Use Case Repository Interface | Version: <span id="version-number">v. 1.0.5</span></p>
+    </footer>
+
+    <!-- Modal for Detail View -->
+    <div id="detail-modal" class="hidden">
+        <div id="modal-content-area" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modal-title">Use Case Details</h2>
+                <button onclick="closeModal()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="modal-content-scroll">
+                <!-- Public Data -->
+                <div id="modal-public-info">
+                    <p class="text-gray-500 mb-4" id="modal-institution"></p>
+                    <div class="modal-status-flex">
+                        <span id="modal-status-badge" class="badge"></span>
+                        <span id="modal-maturity-tag" class="badge"></span>
+                    </div>
+
+                    <h3>Description</h3>
+                    <p id="modal-description"></p>
+
+                    <h3>Tools/Technologies</h3>
+                    <p id="modal-tools"></p>
+
+                    <h3>Users</h3>
+                    <p id="modal-users" style="margin-bottom: 1.5rem;"></p>
+                </div>
+                
+                <!-- Private/Collapsible Data Section -->
+                <div class="modal-section-divider">
+                    <button id="toggle-private-btn" onclick="togglePrivateInfo()">
+                        <svg id="toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        Show Submitter Information
+                    </button>
+
+                    <div id="modal-private-info" class="hidden">
+                        <div>
+                            <p class="label">Submitter Name</p>
+                            <p class="value" id="modal-name"></p>
+                        </div>
+                        <div>
+                            <p class="label">Email Address</p>
+                            <p class="value" id="modal-email"></p>
+                        </div>
+                        <div>
+                            <p class="label">Timestamp</p>
+                            <p class="value" id="modal-timestamp"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allUseCases = [];
+
+        /**
+         * Converts the standardized AI Maturity value into a display name and class.
+         * Maps to the 5 levels: Level 1 - Explore, Level 2 - Share, Level 3 - Integrate, Level 4 - Delegate, Level 5 - Evolve.
+         * IMPORTANT: Returns standard CSS classes defined in the <style> block.
+         * @param {string} maturityValue 
+         * @returns {{displayName: string, className: string}}
+         */
+        function getMaturityStyle(maturityValue) {
+            const val = maturityValue ? maturityValue.trim() : '';
+            
+            // Mapping to the 5 new levels and their corresponding CSS classes
+            if (val === 'Level 1 - Explore') return { displayName: 'L1: Explore', className: 'maturity-l1' };
+            if (val === 'Level 2 - Share') return { displayName: 'L2: Share', className: 'maturity-l2' };
+            if (val === 'Level 3 - Integrate') return { displayName: 'L3: Integrate', className: 'maturity-l3' };
+            if (val === 'Level 4 - Delegate') return { displayName: 'L4: Delegate', className: 'maturity-l4' };
+            if (val === 'Level 5 - Evolve') return { displayName: 'L5: Evolve', className: 'maturity-l5' };
+            
+            return { displayName: maturityValue || 'N/A', className: 'bg-gray-200 text-gray-700' };
+        }
+        
+        /**
+         * Converts the Status value into a display name and class, ensuring "Just an idea" casing.
+         * Maps to the 3 statuses: Just an idea, Currently in development, In Production.
+         * IMPORTANT: Returns standard CSS classes defined in the <style> block.
+         * @param {string} statusValue
+         * @returns {{displayName: string, className: string}}
+         */
+        function getStatusStyle(statusValue) {
+            const val = statusValue ? statusValue.trim().toLowerCase() : '';
+            
+            // Normalize checking against lowercase strings, but return the requested display name
+            if (val === 'just an idea') return { displayName: 'Just an idea', className: 'status-idea' };
+            if (val === 'currently in development') return { displayName: 'Currently in development', className: 'status-dev' };
+            if (val === 'in production') return { displayName: 'In Production', className: 'status-prod' };
+            
+            return { displayName: statusValue || 'N/A', className: 'status-idea' };
+        }
+
+        /**
+         * Handles the successful data retrieval from the Apps Script server.
+         * @param {object[]} data 
+         */
+        function renderData(data) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('controls').classList.remove('hidden');
+
+            if (data.error) {
+                // Handle error returned from server (e.g., sheet not found)
+                handleDataError(data.error);
+                return;
+            }
+
+            allUseCases = data;
+            
+            // Populate filter options with the new hardcoded lists
+            populateFilters();
+
+            // Initial rendering of all cases
+            filterCases();
+        }
+
+        /**
+         * Handles errors during data fetch and displays a message.
+         * @param {string | Error} error - The error message or object.
+         */
+        function handleDataError(error) {
+            const errorMessage = (typeof error === 'string') ? error : (error.message || 'An unknown error occurred while loading data.');
+            
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('controls').classList.add('hidden');
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `<p style="color: #DC2626; text-align: center; font-size: 1.25rem; padding: 2rem; background-color: white; border-radius: 0.75rem; box-shadow: var(--shadow-lg);">${errorMessage}</p>`;
+            resultsDiv.classList.remove('hidden');
+        }
+
+
+        /**
+         * Populates the hardcoded values for the filter dropdowns.
+         */
+        function populateFilters() {
+            const maturitySelect = document.getElementById('ai-maturity-filter');
+            const statusSelect = document.getElementById('status-filter');
+            
+            // Hardcoded AI Maturity options
+            const maturityOptions = [
+                "Level 1 - Explore",
+                "Level 2 - Share",
+                "Level 3 - Integrate",
+                "Level 4 - Delegate",
+                "Level 5 - Evolve"
+            ];
+            
+            // Hardcoded Status options (using the new lowercase 'i' for consistency)
+            const statusOptions = [
+                "Just an idea",
+                "Currently in development",
+                "In Production"
+            ];
+
+            // Populate Maturity dropdown
+            maturityOptions.forEach(val => {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = getMaturityStyle(val).displayName;
+                maturitySelect.appendChild(option);
+            });
+
+            // Populate Status dropdown
+            statusOptions.forEach(val => {
+                const option = document.createElement('option');
+                option.value = val;
+                option.textContent = val;
+                statusSelect.appendChild(option);
+            });
+        }
+        
+        /**
+         * Filters the use cases based on search input and dropdowns, then re-renders cards.
+         */
+        function filterCases() {
+            const searchText = document.getElementById('search-input').value.toLowerCase();
+            const maturityFilter = document.getElementById('ai-maturity-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            const resultsDiv = document.getElementById('results');
+            const noResultsDiv = document.getElementById('no-results');
+            
+            const filteredCases = allUseCases.filter(c => {
+                // Search filter (name, description, tools)
+                const searchMatch = (c.useCaseName || '').toLowerCase().includes(searchText) ||
+                                    (c.description || '').toLowerCase().includes(searchText) ||
+                                    (c.tools || '').toLowerCase().includes(searchText);
+
+                // AI Maturity filter - Exact match on c.aiMaturity key
+                const maturityMatch = !maturityFilter || c.aiMaturity === maturityFilter;
+
+                // Status filter - Compare normalized (lowercase) values for robustness
+                const statusMatch = !statusFilter || (c.status || '').toLowerCase() === statusFilter.toLowerCase();
+
+                return searchMatch && maturityMatch && statusMatch;
+            });
+
+            resultsDiv.innerHTML = '';
+            
+            if (filteredCases.length === 0) {
+                resultsDiv.classList.add('hidden');
+                noResultsDiv.classList.remove('hidden');
+            } else {
+                noResultsDiv.classList.add('hidden');
+                resultsDiv.classList.remove('hidden');
+                filteredCases.forEach(c => resultsDiv.appendChild(createCard(c)));
+            }
+        }
+
+        /**
+         * Clears all filters and resets the view.
+         */
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('ai-maturity-filter').value = '';
+            document.getElementById('status-filter').value = '';
+            filterCases();
+        }
+
+        /**
+         * Creates an HTML element for a single use case card.
+         * @param {object} useCase 
+         * @returns {HTMLElement}
+         */
+        function createCard(useCase) {
+            const card = document.createElement('div');
+            // Use the new standard CSS class
+            card.className = 'use-case-card'; 
+            card.onclick = () => showModal(useCase.id);
+
+            // Fetch styles based on the hardcoded list values
+            const maturity = getMaturityStyle(useCase.aiMaturity || ''); 
+            const status = getStatusStyle(useCase.status || '');
+            const descriptionSnippet = (useCase.description || 'No description provided.').substring(0, 150) + '...';
+
+            card.innerHTML = `
+                <div>
+                    <h3>${useCase.useCaseName || 'Untitled Use Case'}</h3>
+                    <p class="institution">${useCase.institution || 'Unknown Institution'}</p>
+                    <p class="description">${descriptionSnippet}</p>
+                </div>
+                <div class="card-footer-flex">
+                    <!-- Use the new standard CSS badge classes -->
+                    <span class="badge ${status.className}">${status.displayName}</span>
+                    <span class="badge ${maturity.className}">${maturity.displayName}</span>
+                    <span class="details-link">View Details &rarr;</span>
+                </div>
+            `;
+            return card;
+        }
+
+        /**
+         * Shows the detailed modal for a specific use case.
+         * @param {number} id - The unique ID of the use case.
+         */
+        function showModal(id) {
+            const useCase = allUseCases.find(c => c.id === id);
+            if (!useCase) return;
+
+            // Get styles based on the hardcoded list values
+            const maturity = getMaturityStyle(useCase.aiMaturity || ''); 
+            const status = getStatusStyle(useCase.status || '');
+
+            // Populate Public fields (using standardized keys)
+            document.getElementById('modal-title').textContent = useCase.useCaseName || 'Untitled Use Case';
+            document.getElementById('modal-institution').textContent = `Institution: ${useCase.institution || 'N/A'}`;
+            
+            // Apply status badge style (using new standard CSS classes)
+            document.getElementById('modal-status-badge').textContent = status.displayName;
+            document.getElementById('modal-status-badge').className = `badge ${status.className}`;
+
+            // Apply maturity tag style (using new standard CSS classes)
+            document.getElementById('modal-maturity-tag').textContent = maturity.displayName;
+            document.getElementById('modal-maturity-tag').className = `badge ${maturity.className}`;
+            
+            document.getElementById('modal-description').textContent = useCase.description || 'N/A';
+            document.getElementById('modal-tools').textContent = useCase.tools || 'N/A';
+            document.getElementById('modal-users').textContent = useCase.users || 'N/A';
+
+            // Populate Private fields (using standardized keys)
+            document.getElementById('modal-name').textContent = useCase.name || 'N/A';
+            document.getElementById('modal-email').textContent = useCase.email || 'N/A';
+            document.getElementById('modal-timestamp').textContent = useCase.timestamp || 'N/A';
+
+            // Reset the collapsible section to hidden
+            const privateInfo = document.getElementById('modal-private-info');
+            const toggleIcon = document.getElementById('toggle-icon');
+            privateInfo.classList.add('hidden');
+            toggleIcon.classList.remove('rotate-180');
+
+
+            // Display the modal
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        /**
+         * Hides the detail modal.
+         * @param {Event} event 
+         */
+        function closeModal(event) {
+            // Only close if clicking the X or the backdrop
+            if (!event || event.target.id === 'detail-modal' || event.target.closest('button')) {
+                document.getElementById('detail-modal').classList.add('hidden');
+                document.getElementById('detail-modal').classList.remove('flex');
+            }
+        }
+
+        /**
+         * Toggles the visibility of the sensitive data (Name, Email, Timestamp).
+         */
+        function togglePrivateInfo() {
+            const privateInfo = document.getElementById('modal-private-info');
+            const toggleIcon = document.getElementById('toggle-icon');
+            
+            privateInfo.classList.toggle('hidden');
+            toggleIcon.classList.toggle('rotate-180');
+        }
+
+        /**
+         * Determines how to fetch data (real Apps Script or error if not found).
+         */
+        function initializeDataFetch() {
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                // Running in the actual Apps Script environment
+                console.log("Fetching real data via google.script.run");
+                // Use withFailureHandler to catch server-side errors
+                google.script.run
+                    .withSuccessHandler(renderData)
+                    .withFailureHandler(handleDataError)
+                    .getUseCases();
+            } else {
+                // Display an error if the Apps Script environment is not detected (no mock data fallback)
+                handleDataError("The Google Apps Script environment is not detected. Data cannot be loaded. Please ensure the app is deployed correctly.");
+            }
+        }
+
+
+        // Start fetching data when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDataFetch();
+        });
+
+    </script>
+</body>
+</html>
